@@ -5,17 +5,31 @@ module.exports=async(req,res)=>{
  if(!['GET','POST'].includes(req.method))return res.status(405).end();
  if(req.method==='GET' && req.query?.diagnostic==='1'){
   try{
-    const r=await fetch(process.env.KV_REST_API_URL,{
-      method:'POST',
-      headers:{
-        Authorization:`Bearer ${process.env.KV_REST_API_TOKEN}`,
-        'Content-Type':'application/json'
-      },
-      body:JSON.stringify(['PING'])
+    const redis=async cmd=>{
+      const r=await fetch(process.env.KV_REST_API_URL,{
+        method:'POST',
+        headers:{
+          Authorization:`Bearer ${process.env.KV_REST_API_TOKEN}`,
+          'Content-Type':'application/json'
+        },
+        body:JSON.stringify(cmd)
+      });
+      const j=await r.json();
+      if(!r.ok || j.error)throw Error();
+      return j.result;
+    };
+
+    const key='manutunes:test:'+crypto.randomUUID();
+    await redis(['SET',key,'0','EX',60]);
+    const increment=await redis(['INCR',key]);
+    const value=await redis(['GET',key]);
+    const deleted=await redis(['DEL',key]);
+
+    return res.json({
+      escritura:increment===1,
+      lectura:Number(value)===1,
+      limpieza:deleted===1
     });
-    const j=await r.json();
-    return res.status(r.ok && j.result==='PONG'?200:503)
-      .json({redis:j.result==='PONG'?'CONNECTED':'ERROR'});
   }catch{
     return res.status(503).json({redis:'ERROR'});
   }
