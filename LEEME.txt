@@ -1,0 +1,9 @@
+ManuTunes 1.5
+Pruebas: abrir index.html o desplegar en Vercel. Por defecto el servidor devuelve cero y no escribe en Redis.
+En Vercel conectar Redis de Upstash y configurar UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN como variables de servidor. Configurar MANUTUNES_LIVE=false y desplegar.
+Al lanzar: cambiar MANUTUNES_LIVE=true y volver a desplegar. Los contadores usan un espacio de claves nuevo, release2026, inicialmente vacío.
+Para excluir tus propias pruebas incluso después del lanzamiento, abre la URL pública con ?test=1 antes de reproducir. Se guarda en ese navegador; repetir en cada dispositivo. Para volver a contabilizar en ese navegador usar ?test=0. Los enlaces compartidos desde la app no incluyen ese parámetro.
+Visitas cuentan aperturas; reproducciones cuentan después de 10 segundos de escucha por carga de canción. No son visitantes únicos ni métricas antifraude. El modo pruebas es una exclusión voluntaria, no una autenticación de administrador.
+Letras sincronizadas pendientes.
+
+V1.6: instalación PWA opcional debajo de Bonus Tracks. Requiere publicación HTTPS. En iPhone usar Safari. Los audios requieren conexión.

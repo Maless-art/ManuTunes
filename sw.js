@@ -1,0 +1,3 @@
+const C='manutunes-v1.6';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./assets/logo-navidad.png','./assets/icon192.png','./assets/icon512.png',...Array.from({length:11},(_,i)=>`./assets/${i}.webp`)]))));self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname.includes("/api/"))return;if(e.request.headers.has('range')||e.request.url.endsWith('.mp3'))return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('manutunes-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
