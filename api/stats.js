@@ -1,1 +1,15 @@
-
+module.exports=async(req,res)=>{
+ res.setHeader('Cache-Control','no-store');
+ const keys=['visits','track1','track2','track3','track4','track5','track6','track7','track8','track9','track10'];
+ const zero=Object.fromEntries(keys.map(k=>[k,0]));
+ if(!['GET','POST'].includes(req.method))return res.status(405).end();
+ if(process.env.MANUTUNES_LIVE!=='true')return res.json(zero);
+ const url=process.env.UPSTASH_REDIS_REST_URL,token=process.env.UPSTASH_REDIS_REST_TOKEN;
+ if(!url||!token)return res.status(503).json({error:'Configurar Redis'});
+ const prefix='manutunes:release2026:';
+ try{
+ const redis=async cmd=>{const r=await fetch(url,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(cmd)});const j=await r.json();if(!r.ok||j.error)throw Error();return j.result};
+ if(req.method==='POST'){const key=req.body?.key;if(!keys.includes(key))return res.status(400).end();await redis(['INCR',prefix+key]);}
+ const vals=await redis(['MGET',...keys.map(k=>prefix+k)]);return res.json(Object.fromEntries(keys.map((k,i)=>[k,Number(vals[i]||0)])));
+ }catch{return res.status(503).json({error:'Contador no disponible'});}
+};
