@@ -3,6 +3,23 @@ module.exports=async(req,res)=>{
  const keys=['visits','track1','track2','track3','track4','track5','track6','track7','track8','track9','track10'];
  const zero=Object.fromEntries(keys.map(k=>[k,0]));
  if(!['GET','POST'].includes(req.method))return res.status(405).end();
+ if(req.method==='GET' && req.query?.diagnostic==='1'){
+  try{
+    const r=await fetch(process.env.KV_REST_API_URL,{
+      method:'POST',
+      headers:{
+        Authorization:`Bearer ${process.env.KV_REST_API_TOKEN}`,
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify(['PING'])
+    });
+    const j=await r.json();
+    return res.status(r.ok && j.result==='PONG'?200:503)
+      .json({redis:j.result==='PONG'?'CONNECTED':'ERROR'});
+  }catch{
+    return res.status(503).json({redis:'ERROR'});
+  }
+}
  if(process.env.MANUTUNES_LIVE!=='true')return res.json(zero);
  const url=process.env.KV_REST_API_URL,token=process.env.KV_REST_API_TOKEN;
  if(!url||!token)return res.status(503).json({error:'Configurar Redis'});
