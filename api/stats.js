@@ -4,7 +4,7 @@ module.exports=async(req,res)=>{
  const zero=Object.fromEntries(keys.map(k=>[k,0]));
  if(!['GET','POST'].includes(req.method))return res.status(405).end();
  if(process.env.MANUTUNES_LIVE!=='true')return res.json(zero);
- const url=process.env.UPSTASH_REDIS_REST_URL,token=process.env.UPSTASH_REDIS_REST_TOKEN;
+ const url=process.env.KV_REST_API_URL,token=process.env.KV_REST_API_TOKEN;
  if(!url||!token)return res.status(503).json({error:'Configurar Redis'});
  const prefix='manutunes:release2026:';
  try{
